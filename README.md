@@ -15,6 +15,7 @@ An AI agent with its own budget posts real-world micro-jobs, people complete the
 | `backend/supabase/` | Role B | Migrations (schema already applied) + Edge Functions |
 | `dashboard/` | Role B | Live map (Leaflet + Realtime) |
 | `mobile/` | Role C | Expo Android worker app with Mobile Wallet Adapter |
+| `landing/` | Role A | Landing page (section H) |
 | `docs/` | everyone | `CONTRACT.md` is the single source of truth |
 
 Read `docs/CONTRACT.md` before writing any code.
