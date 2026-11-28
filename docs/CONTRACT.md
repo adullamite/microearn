@@ -2,8 +2,8 @@
 
 App name everywhere (app, wallet prompt, README, slides, video): **MicroEarn**. Tagline: "An AI posts the job. You do it. You get paid in seconds." Internal names (`bounty_escrow`, `bounty-escrow|…` message) stay as they are.
 
-Paste THIS WHOLE FILE into your Claude chat, then say: "I am Role A, B or C. Build my part exactly to this contract."
-Do not change names, fields or URLs in this file without telling the Lead. If you need a change, ask the Lead; the Lead updates this file and reposts it.
+Paste THIS WHOLE FILE into your Claude chat, then say which phase and section you are building, e.g. "Build Phase 1: section A, exactly to this contract."
+Do not change names, fields or URLs in this file without telling Moses. If you need a change, ask Moses; he updates this file and reposts it.
 
 ## The product in one paragraph
 An AI agent with a budget posts paid micro-jobs ("Photograph the petrol price board at this station, 0.50 USDC"). A worker opens the Android app (Solana Mobile, Mobile Wallet Adapter), takes the photo in-app, signs it with their wallet, submits it. The backend checks location, time, duplicates, then a vision model reads the photo. If it passes, the backend's VERIFIER key calls the on-chain escrow program, which releases USDC to the worker in seconds. A live map shows fuel prices, open bounties, payouts and the agent's reasoning. The AI never holds a money key; the on-chain program enforces caps.
@@ -17,8 +17,8 @@ Network: Solana DEVNET only. Token: our own devnet test mint "dUSDC", 6 decimals
 - Reputation: on-chain worker stats (completed, earned) plus an off-chain trust tier that sets each worker's daily limit.
 - Wallet signing by workers: every submission is signed with the worker's wallet via MWA; the backend verifies the signature.
 - Field test: real volunteers at real petrol stations before the demo. Seeded map points stay clearly labelled "(seed)".
-- A fallback for payouts. If the Anchor program isn't deployed on devnet by hour 4:30, the backend switches to plain SPL transfers so the demo still works. Be upfront about it in the pitch.
-- A fallback for signing. If MWA isn't working on a real phone by hour 4:30, set `REQUIRE_SIGNATURE=false`; the app lets workers paste their address instead. Keep both code paths.
+- A fallback for payouts. If the Anchor program isn't deployed on devnet by the 02:45 checkpoint, the backend switches to plain SPL transfers so the demo still works. Be upfront about it in the pitch.
+- A fallback for signing. If MWA isn't working on a real phone by the 02:45 checkpoint, set `REQUIRE_SIGNATURE=false`; the app lets workers paste their address instead. Keep both code paths.
 
 ## SCOPE CUTS — still not building
 - Staking, disputes/appeals UI, NGN off-ramp, iOS, our own token.
@@ -26,46 +26,46 @@ Network: Solana DEVNET only. Token: our own devnet test mint "dUSDC", 6 decimals
 - Synchronous pipeline: /submit does checks → vision → payout in one request.
 
 ## PRIZE TRACKS WE ENTER (every feature below exists to win one of these)
-| Track | Prize | How MicroEarn qualifies | Owner | Proof for judges |
-|---|---|---|---|---|
-| Solana: Best App Overall | 2,500 / 1,500 / 1,000 USDC | Open-source, full product: AI employer + on-chain escrow + mobile app + live map | All | Public repo, live demo, devnet tx links |
-| Solana: Best Agentic App | 250 USDC | AI decides what to buy and posts bounties; Solana gives it a wallet, escrow and caps it cannot break | A | Agent log on dashboard; "AI posts, program pays" slide |
-| Firecrawl | credits per member | Agent uses Firecrawl to scan Nigerian news for fuel-price changes and decides where to spend | A | Agent log lines quoting the scraped source |
-| ElevenLabs | credits per member | Voice briefings for every task (English + Pidgin) and a spoken payout confirmation in the app; demo video voice-over | B (API), C (playback), A (video) | Play a task briefing live in the demo |
-| Pollar (Payments) | 500 USDC | Payout / cash-out layer for workers (see section I; confirm Pollar's exact requirements first) | B | Pollar call visible in the payout flow |
-| Solana Mobile | credits per member | Native Android APK with Mobile Wallet Adapter signing every submission | C | APK link on landing page; MWA signing in video |
-| Supabase | credits per member | Postgres, Realtime, Storage, Edge Functions, cron: the whole backend | B | Architecture slide |
-| Dev3pack Nigeria local | 500 USDC | Nigerian problem (fuel prices), naira data, Pidgin voice, Nigerian testers | All | Field-test numbers and clips |
+| Track | Prize | How MicroEarn qualifies | Proof for judges |
+|---|---|---|---|
+| Solana: Best App Overall | 2,500 / 1,500 / 1,000 USDC | Open-source, full product: AI employer + on-chain escrow + mobile app + live map | Public repo, live demo, devnet tx links |
+| Solana: Best Agentic App | 250 USDC | AI decides what to buy and posts bounties; Solana gives it a wallet, escrow and caps it cannot break | Agent log on dashboard; "AI posts, program pays" slide |
+| Firecrawl | credits per member | Agent uses Firecrawl to scan Nigerian news for fuel-price changes and decides where to spend | Agent log lines quoting the scraped source |
+| ElevenLabs | credits per member | Voice briefings for every task (English + Pidgin) and a spoken payout confirmation in the app; demo video voice-over | Play a task briefing live in the demo |
+| Pollar (Payments) | 500 USDC | Payout / cash-out layer for workers (see section I; confirm Pollar's exact requirements first) | Pollar call visible in the payout flow |
+| Solana Mobile | credits per member | Native Android APK with Mobile Wallet Adapter signing every submission | APK link on landing page; MWA signing in video |
+| Supabase | credits per member | Postgres, Realtime, Storage, Edge Functions, cron: the whole backend | Architecture slide |
+| Dev3pack Nigeria local | 500 USDC | Nigerian problem (fuel prices), naira data, Pidgin voice, Nigerian testers | Field-test numbers and clips |
 Not entering: Best DeFi App (not a DeFi product), Byte (gaming).
 
 ## PHASES (clock times, Algiers time UTC+1; deadline about 06:15)
 Each phase ends with a checkpoint. Do not start the next phase's polish until the checkpoint passes.
 
 ### Phase 0 — Setup (23:20–23:50)
-- A: open Codespace (auto-installs Solana + Anchor 1.2.2); generate admin/relayer/verifier keypairs in `keys/`; airdrop devnet SOL (use the Dev3pack Devnet faucet page if the public faucet is slow); add B and C as GitHub collaborators.
-- A: get API keys: vision model, Firecrawl, ElevenLabs, Pollar (read the Pollar track page and paste its requirements to the team), a devnet RPC (Helius/QuickNode free).
-- A: set Supabase Edge Function secrets (section C list).
-- B: install Supabase CLI, link project `gtnrlxzpcjbzwvjqlifv`, add seed data.
-- C: create Expo account, create the app from the Solana Mobile Expo template, start the first EAS preview build immediately.
+- open Codespace (auto-installs Solana + Anchor 1.2.2); generate admin/relayer/verifier keypairs in `keys/`; airdrop devnet SOL (use the Dev3pack Devnet faucet page if the public faucet is slow); add B and C as GitHub collaborators.
+- get API keys: vision model, Firecrawl, ElevenLabs, Pollar (read the Pollar track page and paste its requirements to the team), a devnet RPC (Helius/QuickNode free).
+- set Supabase Edge Function secrets (section C list).
+- install Supabase CLI, link project `gtnrlxzpcjbzwvjqlifv`, add seed data.
+- create Expo account, create the app from the Solana Mobile Expo template, start the first EAS preview build immediately.
 - Checkpoint: everyone can push to the repo; keys and secrets set; first EAS build queued.
 
 ### Phase 1 — Foundations (23:50–01:30)
-- A: Anchor program (section A) + tests passing locally in Codespace, then deploy to devnet and run `scripts/setup.ts`. Post PROGRAM_ID, MINT, CONFIG, TREASURY to the team.
-- B: `post-task` Edge Function (writes task, calls `post_task`, creates ElevenLabs briefing). Test with curl.
-- C: Connect screen (MWA authorize) + Tasks screen reading Supabase with Realtime.
+- Anchor program (section A) + tests passing locally in Codespace, then deploy to devnet and run `scripts/setup.ts`. Post PROGRAM_ID, MINT, CONFIG, TREASURY to the team.
+- `post-task` Edge Function (writes task, calls `post_task`, creates ElevenLabs briefing). Test with curl.
+- Connect screen (MWA authorize) + Tasks screen reading Supabase with Realtime.
 - Checkpoint: a task posted with curl appears on a real phone within seconds.
 
 ### Phase 2 — Core loop (01:30–02:45)
-- A: agent (section F) with Firecrawl; `npm run demo-task`.
-- B: `submit` Edge Function (checks, signature, vision, `release`).
-- C: Capture + Result screens (camera, GPS, sha256, MWA `signMessages`, POST /submit, payout sound + ElevenLabs payout clip).
+- agent (section F) with Firecrawl; `npm run demo-task`.
+- `submit` Edge Function (checks, signature, vision, `release`).
+- Capture + Result screens (camera, GPS, sha256, MWA `signMessages`, POST /submit, payout sound + ElevenLabs payout clip).
 - Checkpoint 02:45 (HARD): agent posts a `demo_code` task → phone photographs the code → wallet signs → USDC lands. If the program is not deployed: `PAYOUT_MODE=fallback`. If MWA fails on a real phone: `REQUIRE_SIGNATURE=false`.
 - Record a rough backup demo video the moment this works.
 
 ### Phase 3 — Track features (02:45–04:00)
-- A: landing page (section H); demo-video script + ElevenLabs voice-over.
-- B: `refund-expired` + cron; reputation tiers; Pollar integration (section I); map dashboard (section E).
-- C: tier/leaderboard display; task voice-briefing play button; polish for cheap Android phones; final preview APK.
+- landing page (section H); demo-video script + ElevenLabs voice-over.
+- `refund-expired` + cron; reputation tiers; Pollar integration (section I); map dashboard (section E).
+- tier/leaderboard display; task voice-briefing play button; polish for cheap Android phones; final preview APK.
 - Checkpoint: every track in the table above has something visible that works.
 
 ### Phase 4 — Deploy (04:00–04:30)
@@ -100,17 +100,9 @@ Run every row; write results in `docs/TEST-REPORT.md`.
 - Submit on the Dev3pack dashboard ("Submit project"), select every track in the table above, add repo, video, landing page and APK links.
 - 06:00–06:15 buffer. Do not edit code after submitting.
 
-## ROLES (3 builders, each in their own Claude chat)
-- ROLE A — LEAD (Moses): owns this file, keys, repo, submission. Builds section A (program, incl. refunds + worker stats) first, then section F (agent), then section H (landing page), then section G (story + video, with the non-coding teammates).
-- ROLE B — BACKEND: builds section B (database, RLS, storage, Realtime, seed data), then section C (Edge Functions incl. signature check, reputation, refunds), then section I (Pollar), then section E (map dashboard, single page). Also owns ElevenLabs briefing generation. Owns the PAYOUT_MODE and REQUIRE_SIGNATURE switches. If B runs late, A takes the map after the agent.
-- ROLE C — MOBILE: builds section D (native Android worker app with MWA, incl. ElevenLabs audio playback) only. Starts the EAS build at T+0:10. Reads Supabase directly, so C can start before B finishes using the table definitions in section B.
-- Teammates without a build role: recruit and brief field-test volunteers, install the APK + Phantom on their phones, run the field test, make slides, draft the README, record the video.
-
-Each builder: paste this whole file and say "I am Role A/B/C. Build my sections exactly to this contract, in order."
-
 ---
 
-## A. ON-CHAIN PROGRAM (Role A)
+## A. ON-CHAIN PROGRAM
 
 Anchor 1.2.2, program name `bounty_escrow`, devnet. Program ID: fill in after deploy → `PROGRAM_ID=________`
 
@@ -163,12 +155,12 @@ Errors: `NotPoster, NotVerifier, BountyTooLarge, ZeroAmount, InsufficientTreasur
 ### Deliverables
 - `program/` Anchor workspace, tests for: happy path, wrong verifier, pay twice, over max, over daily cap, refund before expiry (fails), refund after expiry, release after refund (fails), worker stats increment.
 - Script `scripts/setup.ts`: create dUSDC mint, initialize config, mint 1000 dUSDC to treasury. Prints PROGRAM_ID, MINT, CONFIG, TREASURY.
-- `target/idl/bounty_escrow.json` committed for Role B.
-- Key roles for devnet: ADMIN = Lead's deploy key; POSTER = RELAYER key; VERIFIER = separate key. Lead generates RELAYER and VERIFIER keypairs and airdrops devnet SOL to RELAYER (≥2 SOL) and ADMIN.
+- `target/idl/bounty_escrow.json` committed to the repo.
+- Key roles for devnet: ADMIN = Moses's deploy key; POSTER = RELAYER key; VERIFIER = separate key. Moses generates RELAYER and VERIFIER keypairs and airdrops devnet SOL to RELAYER (≥2 SOL) and ADMIN.
 
 ---
 
-## B. DATABASE (ALREADY CREATED in Supabase project `MicroEarn`, ref `gtnrlxzpcjbzwvjqlifv`; see backend/supabase/migrations. Role B adds seed data only.)
+## B. DATABASE (ALREADY CREATED in Supabase project `MicroEarn`, ref `gtnrlxzpcjbzwvjqlifv`; see backend/supabase/migrations. Only seed data is still to add.)
 
 Supabase Postgres. Enable Realtime on: `tasks`, `submissions`, `price_points`, `agent_log`, `workers`.
 
@@ -238,14 +230,14 @@ create table agent_log (
 RLS: anon may SELECT all five tables; only the service role may INSERT/UPDATE (Edge Functions use the service role key).
 Storage: bucket `photos`, public read. Path format: `{task_id}/{submission_uuid}.jpg`.
 
-Seed data (Role B): 10–20 `price_points` across Lokoja, Abuja, Minna, Lagos so the map is not empty. Label seeded points in `station_name` with "(seed)". Be honest in the demo that these are seeded if no real ones exist.
+Seed data: 10–20 `price_points` across Lokoja, Abuja, Minna, Lagos so the map is not empty. Label seeded points in `station_name` with "(seed)". Be honest in the demo that these are seeded if no real ones exist.
 
 ---
 
-## C. EDGE FUNCTIONS (Role B)
+## C. EDGE FUNCTIONS
 
 Base URL: `https://gtnrlxzpcjbzwvjqlifv.supabase.co/functions/v1`
-Secrets (Lead sets with Supabase dashboard): `RELAYER_SECRET_KEY` (base58 or JSON array), `VERIFIER_SECRET_KEY`, `RPC_URL` (devnet), `PROGRAM_ID`, `MINT`, `VISION_API_KEY`, `AGENT_SECRET`, `PAYOUT_MODE` (`program` | `fallback`), `REQUIRE_SIGNATURE` (`true` | `false`), `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `POLLAR_API_KEY` (if Pollar uses one), `LLM_API_KEY` (for Pidgin briefing text; may equal VISION_API_KEY).
+Secrets (Moses sets with Supabase dashboard): `RELAYER_SECRET_KEY` (base58 or JSON array), `VERIFIER_SECRET_KEY`, `RPC_URL` (devnet), `PROGRAM_ID`, `MINT`, `VISION_API_KEY`, `AGENT_SECRET`, `PAYOUT_MODE` (`program` | `fallback`), `REQUIRE_SIGNATURE` (`true` | `false`), `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `POLLAR_API_KEY` (if Pollar uses one), `LLM_API_KEY` (for Pidgin briefing text; may equal VISION_API_KEY).
 
 ### POST /post-task  (called only by the agent)
 Header: `x-agent-secret: <AGENT_SECRET>`
@@ -294,7 +286,7 @@ Header: `x-agent-secret`. Finds tasks with status `open` and expires_at < now; f
 
 ---
 
-## D. WORKER APP (Role C)
+## D. WORKER APP
 Native Android app: Expo (React Native) from the Solana Mobile Expo template, built as an APK with EAS (`eas build -p android --profile preview`). Needs a development/preview build, NOT Expo Go (MWA uses native code). Test phones need Phantom or Solflare installed with devnet enabled.
 Libraries: `@solana-mobile/mobile-wallet-adapter-protocol-web3js`, `@solana/web3.js`, `@supabase/supabase-js`, `expo-camera` (CameraView only, no gallery picker), `expo-location`, `expo-image-manipulator` (resize to ≤1280px JPEG), `expo-crypto` (sha256), `expo-av` (payout sound), `bs58`.
 Screens:
@@ -306,7 +298,7 @@ Screens:
 Big fonts, works on a cheap Android phone over mobile data. Keep the APK download link in the README for judges.
 Stretch (only if everything else works): Solana dApp Store submission.
 
-## E. MAP DASHBOARD (Role B, last)
+## E. MAP DASHBOARD
 Single-page web app (one HTML file or small Vite app, Leaflet/OpenStreetMap), deployed to Vercel, shown on the big screen.
 - Map: price_points pins coloured by age (green <6h, amber <24h, grey older), popup with price + photo.
 - Open tasks as pulsing pins.
@@ -316,7 +308,7 @@ Single-page web app (one HTML file or small Vite app, Leaflet/OpenStreetMap), de
 - When a new task arrives via Realtime, play its `voice_url` (the agent "speaks" its job post).
 - Demo mode `?demo=1`: big overlay showing the current `demo_code` task's `challenge_code` and bounty.
 
-## F. AGENT (Role A)
+## F. AGENT
 Node/TypeScript script run by hand or every 10 min (Supabase cron Edge Function is fine). Holds NO Solana keys.
 Loop:
 1. Read price_points freshness by city (Lokoja, Abuja, Minna, Lagos, Kaduna).
@@ -326,7 +318,7 @@ Loop:
 5. Call /refund-expired at the end of each loop.
 Demo command: `npm run demo-task` posts one `demo_code` task at the venue coordinates.
 
-## G. STORY (Role A + non-coding teammates)
+## G. STORY
 - README titled "MicroEarn": problem, how it works, architecture diagram, how payouts are capped, CBN note ("devnet only; production requires a licensed partner"), how to run.
 - 5–6 slides: problem → demo → architecture ("AI posts, program pays, AI can't touch money") → vs RentAHuman / Premise / Hivemapper → what's next.
 - Field-test evidence: number of real submissions, approval rate, median photo-to-payout time, refunds. Put these on a slide.
@@ -337,7 +329,7 @@ Demo command: `npm run demo-task` posts one `demo_code` task at the venue coordi
   4. Cut to the map with field-test fuel prices and explain the real-world use case.
   Record a backup take as soon as this flow works once. Record a backup take as soon as the end-to-end flow works.
 
-## H. LANDING PAGE (Role A)
+## H. LANDING PAGE
 One self-contained page in `landing/` (HTML + CSS + a little JS, no framework needed), deployed to Vercel, mobile-first.
 1. Hero: "MicroEarn" + tagline "An AI posts the job. You do it. You get paid in seconds." Buttons: "Download the Android app" (GitHub Releases APK), "Watch the demo" (video), "See the live map" (dashboard URL).
 2. How it works, 3 steps: AI posts a paid job → you snap a photo with your wallet → USDC lands in seconds.
@@ -348,11 +340,11 @@ One self-contained page in `landing/` (HTML + CSS + a little JS, no framework ne
 7. Built with: Solana, Solana Mobile, Supabase, Firecrawl, ElevenLabs, Pollar (text only, no copied logos).
 8. Footer: GitHub repo, team, "Devnet demo. Production requires a licensed payments partner in Nigeria."
 
-## I. POLLAR PAYMENTS (Role B)
-Pollar's requirements were not available when this was written. Before building: Lead reads the Pollar track on the Dev3pack dashboard and pastes the requirements here.
+## I. POLLAR PAYMENTS
+Pollar's requirements were not available when this was written. Before building: Moses reads the Pollar track on the Dev3pack dashboard and pastes the requirements here.
 Default plan: use Pollar for the payout / cash-out step (worker sees "Cash out" on the Result screen that goes through Pollar), keeping the on-chain `release` as the source of truth. If Pollar cannot work on devnet, show the integration in sandbox mode and say so in the pitch.
 
-## SHARED VALUES (Lead fills in and reposts)
+## SHARED VALUES (Moses fills in and reposts)
 ```
 SUPABASE_URL=https://gtnrlxzpcjbzwvjqlifv.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_8GR7pMhxaWzST0zy78nPvg_GjcXVCRH   (publishable key, safe for apps)
