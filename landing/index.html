@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicroEarn: the AI that hires humans</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--g:#0E7C3A;--g2:#5ee38f;--dk:#0B1F14;--card:#132b1d;--t:#e8f5ec;--m:#9fc3ad}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--dk);color:var(--t)}
+a{color:var(--g2)}.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{padding:64px 0 40px}h1{font-size:clamp(40px,7vw,72px);margin:0}.tag{font-size:clamp(18px,2.6vw,26px);color:var(--m);margin:12px 0 28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}.btn{background:var(--g);color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:700}
+.btn.alt{background:#24402f}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0}.stat{background:var(--card);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:30px;color:var(--g2)}.stat span{color:var(--m);font-size:14px}
+h2{font-size:28px;margin:48px 0 16px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{background:var(--card);border-radius:14px;padding:18px}.step i{font-style:normal;color:var(--g2);font-weight:900;font-size:22px}
+.live{display:grid;grid-template-columns:2fr 1fr;gap:14px}#map{height:460px;border-radius:14px}
+#feed{background:var(--card);border-radius:14px;padding:14px;height:460px;overflow:auto;font-size:14px}
+#feed div{padding:8px 0;border-bottom:1px solid #22412e}#feed em{color:var(--m)}
+.safe{background:var(--card);border-left:4px solid var(--g2);padding:18px;border-radius:10px}
+pre{background:#07140c;padding:14px;border-radius:10px;overflow:auto;font-size:13px}
+footer{color:var(--m);padding:40px 0;font-size:14px}
+#demo{display:none;position:fixed;inset:0;background:var(--dk);z-index:9999;align-items:center;justify-content:center;flex-direction:column}
+#demo .code{font-size:min(30vw,320px);font-weight:900;letter-spacing:.08em;color:#fff;font-family:ui-monospace,monospace}
+#demo p{font-size:28px;color:var(--m)}
+@media(max-width:800px){.stats,.steps,.live{grid-template-columns:1fr 1fr}.live{grid-template-columns:1fr}}
+</style></head><body>
+<div id="demo"><p id="dtitle">Waiting for the AI to post a job…</p><div class="code" id="dcode">····</div><p id="dpay"></p></div>
+<div class="wrap">
+<header>
+  <h1>MicroEarn</h1>
+  <div class="tag">An AI posts the job. You do it. You get paid in seconds.</div>
+  <div class="btns">
+    <a class="btn" id="apk" href="#">Download the Android app</a>
+    <a class="btn alt" id="video" href="#">Watch the demo</a>
+    <a class="btn alt" href="#live">See the live map</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="s1">–</b><span>jobs completed</span></div>
+    <div class="stat"><b id="s2">–</b><span>USDC paid to people</span></div>
+    <div class="stat"><b id="s3">–</b><span>workers</span></div>
+    <div class="stat"><b id="s4">–</b><span>latest petrol price (₦/L)</span></div>
+  </div>
+</header>
+
+<h2>How it works</h2>
+<div class="steps">
+  <div class="step"><i>1</i><p><b>The AI posts a paid job.</b> It reads the news with Firecrawl, sees which cities have old fuel prices, and decides what's worth paying for.</p></div>
+  <div class="step"><i>2</i><p><b>You snap a photo.</b> Open MicroEarn on your Android phone, take the photo in the app, and sign it with your Solana wallet.</p></div>
+  <div class="step"><i>3</i><p><b>USDC lands in seconds.</b> The photo is checked for place, time, duplicates and content, then the payment is sent on Solana.</p></div>
+</div>
+
+<h2 id="live">Live: Nigeria's fuel prices, built by people, paid for by an AI</h2>
+<div class="live"><div id="map"></div><div id="feed"><em>Live activity…</em></div></div>
+
+<h2>Why it's safe</h2>
+<div class="safe">The AI can post jobs, but it never holds a wallet key. Payouts go through a separate service with hard limits: at most 2 USDC per job, a daily budget, and a daily limit per worker. Every payment is public on Solana.</div>
+
+<h2>For AI builders: your agent can hire humans too</h2>
+<pre>POST /functions/v1/post-task
+{ "title": "Photograph the petrol price board at NNPC Lokoja Rd", "kind": "fuel_price",
+  "lat": 7.8023, "lng": 6.7333, "bounty_usdc": 0.5, "ttl_minutes": 120,
+  "reason": "No fresh price in Lokoja for 3 days" }</pre>
+
+<h2>Built with</h2>
+<p>Solana · Solana Mobile (Mobile Wallet Adapter) · Supabase · Firecrawl · ElevenLabs · Gemini</p>
+<footer>
+  <a href="https://github.com/adullamite/microearn">GitHub</a> · Built for the Dev3pack Solana hackathon, Nigeria.<br>
+  Devnet demo with test USDC. Real payments in Nigeria require a licensed payments partner.
+</footer>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const LINKS = { apk: "#", video: "#" }; // fill in after upload
+document.getElementById("apk").href = LINKS.apk; document.getElementById("video").href = LINKS.video;
+const db = createClient("https://gtnrlxzpcjbzwvjqlifv.supabase.co", "sb_publishable_8GR7pMhxaWzST0zy78nPvg_GjcXVCRH");
+const map = L.map("map").setView([9.0, 7.5], 6);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+const layer = L.layerGroup().addTo(map);
+const feed = document.getElementById("feed");
+const short = (s) => s ? s.slice(0, 4) + "…" + s.slice(-4) : "";
+const age = (t) => { const h = (Date.now() - Date.parse(t)) / 3.6e6; return h < 6 ? "#5ee38f" : h < 24 ? "#f2b84b" : "#7d8a82"; };
+function add(html, top = true) { const d = document.createElement("div"); d.innerHTML = html; top ? feed.prepend(d) : feed.append(d); }
+const isDemo = new URLSearchParams(location.search).get("demo") === "1";
+if (isDemo) document.getElementById("demo").style.display = "flex";
+function showDemo(t) {
+  if (!isDemo || t.kind !== "demo_code" || t.status !== "open") return;
+  document.getElementById("dtitle").textContent = t.title;
+  document.getElementById("dcode").textContent = t.challenge_code;
+  document.getElementById("dpay").textContent = `Pays ${Number(t.bounty_usdc).toFixed(2)} USDC`;
+}
+async function draw() {
+  layer.clearLayers();
+  const [{ data: pts }, { data: tasks }, { data: paid }, { count: workers }] = await Promise.all([
+    db.from("price_points").select("*").order("observed_at", { ascending: false }).limit(300),
+    db.from("tasks").select("*").order("created_at", { ascending: false }).limit(100),
+    db.from("tasks").select("bounty_usdc").eq("status", "paid"),
+    db.from("workers").select("pubkey", { count: "exact", head: true }),
+  ]);
+  (pts || []).forEach((p) => L.circleMarker([p.lat, p.lng], { radius: 9, color: age(p.observed_at), fillOpacity: .85 })
+    .bindPopup(`<b>₦${Number(p.price_ngn_per_litre).toLocaleString()}/L</b><br>${p.station_name || ""}<br>${new Date(p.observed_at).toLocaleString()}`).addTo(layer));
+  (tasks || []).filter((t) => t.status === "open" && Date.parse(t.expires_at) > Date.now()).forEach((t) =>
+    L.marker([t.lat, t.lng]).bindPopup(`<b>Open job: ${Number(t.bounty_usdc).toFixed(2)} USDC</b><br>${t.title}<br><i>${t.reason || ""}</i>`).addTo(layer));
+  document.getElementById("s1").textContent = (paid || []).length;
+  document.getElementById("s2").textContent = (paid || []).reduce((s, x) => s + Number(x.bounty_usdc), 0).toFixed(2);
+  document.getElementById("s3").textContent = workers ?? 0;
+  document.getElementById("s4").textContent = pts?.[0] ? "₦" + Number(pts[0].price_ngn_per_litre).toLocaleString() : "–";
+  const open = (tasks || []).find((t) => t.kind === "demo_code" && t.status === "open"); if (open) showDemo(open);
+}
+const { data: logs } = await db.from("agent_log").select("*").order("created_at", { ascending: false }).limit(30);
+feed.innerHTML = ""; (logs || []).forEach((l) => add(`${l.data?.sig ? "💸" : "🤖"} ${l.message}${l.data?.sig ? ` · <a target=_blank href="https://explorer.solana.com/tx/${l.data.sig}?cluster=devnet">tx</a>` : ""}<br><em>${new Date(l.created_at).toLocaleTimeString()}</em>`, false));
+await draw();
+db.channel("live")
+  .on("postgres_changes", { event: "INSERT", schema: "public", table: "agent_log" }, ({ new: l }) =>
+    add(`${l.data?.sig ? "💸" : "🤖"} ${l.message}${l.data?.sig ? ` · <a target=_blank href="https://explorer.solana.com/tx/${l.data.sig}?cluster=devnet">tx</a>` : ""}<br><em>${new Date(l.created_at).toLocaleTimeString()}</em>`))
+  .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, ({ new: t, old }) => {
+    draw();
+    if (t?.voice_url && !old?.voice_url) { try { new Audio(t.voice_url).play(); } catch {} }
+    if (isDemo && t?.status === "paid" && t.kind === "demo_code") { document.getElementById("dcode").textContent = "PAID ✓"; }
+  })
+  .on("postgres_changes", { event: "INSERT", schema: "public", table: "price_points" }, draw)
+  .subscribe();
+</script>
+</body></html>

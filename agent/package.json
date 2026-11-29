@@ -1,0 +1,2 @@
+{ "name": "microearn-agent", "private": true, "type": "module",
+  "scripts": { "agent": "node agent.mjs", "demo-task": "node ../scripts/post-demo-task.mjs" } }
