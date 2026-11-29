@@ -22,7 +22,7 @@ type Task = { id: number; title: string; kind: string; lat: number; lng: number;
 type Result = { status: string; payout_sig: string | null; amount_usdc: number; reject_reason: string | null };
 type Screen = "connect" | "tasks" | "camera" | "sending" | "result";
 
-const G = "#0E7C3A", DARK = "#0B1F14";
+const G = "#F26B1D", DARK = "#FFFFFF", INK = "#1F1A17";
 const km = (a: number, b: number, c: number, d: number) => {
   const r = (x: number) => (x * Math.PI) / 180;
   const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
@@ -142,14 +142,14 @@ export default function App() {
 
   if (screen === "connect") return (
     <View style={[s.page, s.center]}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Text style={s.logo}>MicroEarn</Text>
       <Text style={s.tag}>An AI posts the job. You do it.{"\n"}You get paid in seconds.</Text>
       <Pressable style={s.btn} onPress={connect}><Text style={s.btnT}>Connect wallet</Text></Pressable>
       <Text style={s.small}>or paste a devnet address (only if signing is switched off)</Text>
-      <TextInput style={s.input} value={manual} onChangeText={setManual} placeholder="Solana address" placeholderTextColor="#7a8" />
+      <TextInput style={s.input} value={manual} onChangeText={setManual} placeholder="Solana address" placeholderTextColor="#B8A79A" />
       <Pressable style={[s.btn, s.btn2]} onPress={() => { try { new PublicKey(manual.trim()); setWallet(manual.trim()); setScreen("tasks"); } catch { setErr("Not a valid address"); } }}>
-        <Text style={s.btnT}>Use this address</Text></Pressable>
+        <Text style={[s.btnT, { color: G }]}>Use this address</Text></Pressable>
       {err && <Text style={s.err}>{err}</Text>}
     </View>
   );
@@ -165,7 +165,7 @@ export default function App() {
           <Text style={s.camT}>{task.title} · {task.bounty_usdc} USDC</Text>
           {err && <Text style={s.err}>{err}</Text>}
           <View style={{ flexDirection: "row", gap: 12 }}>
-            <Pressable style={[s.btn, s.btn2, { flex: 1 }]} onPress={() => setScreen("tasks")}><Text style={s.btnT}>Back</Text></Pressable>
+            <Pressable style={[s.btn, s.btn2, { flex: 1 }]} onPress={() => setScreen("tasks")}><Text style={[s.btnT, { color: G }]}>Back</Text></Pressable>
             <Pressable style={[s.btn, { flex: 2 }]} onPress={shoot}><Text style={s.btnT}>Snap & sign</Text></Pressable>
           </View>
         </View>
@@ -174,21 +174,21 @@ export default function App() {
   }
 
   if (screen === "sending") return (
-    <View style={[s.page, s.center]}><ActivityIndicator size="large" color="#fff" />
+    <View style={[s.page, s.center]}><ActivityIndicator size="large" color={G} />
       <Text style={s.h}>Checking your photo…</Text><Text style={s.small}>The AI is verifying it, then paying you on Solana.</Text></View>
   );
 
   if (screen === "result" && result) {
     const ok = result.status === "approved";
     return (
-      <View style={[s.page, s.center, { backgroundColor: ok ? G : "#5a1d1d" }]}>
+      <View style={[s.page, s.center, { backgroundColor: ok ? G : "#B42318" }]}>
         <Text style={s.big}>{ok ? `+${result.amount_usdc.toFixed(2)} USDC` : "Not approved"}</Text>
-        <Text style={s.h}>{ok ? "Paid to your wallet" : result.reject_reason}</Text>
+        <Text style={[s.h, { color: "#fff" }]}>{ok ? "Paid to your wallet" : result.reject_reason}</Text>
         {ok && result.payout_sig && (
           <Pressable onPress={() => Linking.openURL(`https://explorer.solana.com/tx/${result.payout_sig}?cluster=devnet`)}>
             <Text style={s.link}>View on Solana Explorer</Text></Pressable>)}
-        {balance != null && <Text style={s.small}>Wallet balance: {balance.toFixed(2)} USDC</Text>}
-        <Pressable style={[s.btn, { backgroundColor: DARK }]} onPress={() => setScreen("tasks")}><Text style={s.btnT}>More jobs</Text></Pressable>
+        {balance != null && <Text style={[s.small, { color: "#fff" }]}>Wallet balance: {balance.toFixed(2)} USDC</Text>}
+        <Pressable style={[s.btn, { backgroundColor: "#fff" }]} onPress={() => setScreen("tasks")}><Text style={[s.btnT, { color: G }]}>More jobs</Text></Pressable>
       </View>
     );
   }
@@ -196,7 +196,7 @@ export default function App() {
   const sorted = [...tasks].sort((a, b) => here ? km(here.lat, here.lng, a.lat, a.lng) - km(here.lat, here.lng, b.lat, b.lng) : 0);
   return (
     <View style={s.page}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <View style={s.head}>
         <Text style={s.logoS}>MicroEarn</Text>
         <Text style={s.small}>{wallet?.slice(0, 4)}…{wallet?.slice(-4)} · {balance != null ? `${balance.toFixed(2)} USDC` : "—"}
@@ -213,7 +213,7 @@ export default function App() {
               <Text style={s.meta}>{here ? `${km(here.lat, here.lng, t.lat, t.lng).toFixed(1)} km away · ` : ""}{mins} min left</Text>
               {t.reason && <Text style={s.reason}>AI: {t.reason}</Text>}
               <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
-                {t.voice_url && <Pressable style={[s.btn, s.btn2, { flex: 1, marginTop: 0 }]} onPress={() => play(t.voice_url)}><Text style={s.btnT}>🔊 Listen</Text></Pressable>}
+                {t.voice_url && <Pressable style={[s.btn, s.btn2, { flex: 1, marginTop: 0 }]} onPress={() => play(t.voice_url)}><Text style={[s.btnT, { color: G }]}>🔊 Listen</Text></Pressable>}
                 <Pressable style={[s.btn, { flex: 2, marginTop: 0 }]} onPress={() => { setTask(t); setErr(null); setScreen("camera"); }}><Text style={s.btnT}>Do this job</Text></Pressable>
               </View>
             </View>
@@ -227,24 +227,24 @@ export default function App() {
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: DARK, paddingTop: 48 },
   center: { alignItems: "center", justifyContent: "center", padding: 24 },
-  logo: { color: "#fff", fontSize: 44, fontWeight: "800" },
-  logoS: { color: "#fff", fontSize: 26, fontWeight: "800" },
-  tag: { color: "#cfe9d8", fontSize: 18, textAlign: "center", marginVertical: 24, lineHeight: 26 },
-  head: { paddingHorizontal: 16, paddingBottom: 8 },
+  logo: { color: G, fontSize: 44, fontWeight: "800" },
+  logoS: { color: G, fontSize: 26, fontWeight: "800" },
+  tag: { color: "#6B5E55", fontSize: 18, textAlign: "center", marginVertical: 24, lineHeight: 26 },
+  head: { paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: "#F7D9C4" },
   btn: { backgroundColor: G, paddingVertical: 16, paddingHorizontal: 24, borderRadius: 14, marginTop: 12, alignItems: "center", minWidth: 200 },
-  btn2: { backgroundColor: "#24402f" },
+  btn2: { backgroundColor: "#FFE8D6" },
   btnT: { color: "#fff", fontSize: 18, fontWeight: "700" },
-  small: { color: "#9fc3ad", fontSize: 14, marginTop: 8, textAlign: "center" },
-  input: { backgroundColor: "#16301f", color: "#fff", width: "100%", padding: 14, borderRadius: 12, marginTop: 8, fontSize: 16 },
-  err: { color: "#ffb4b4", marginTop: 12, fontSize: 15, textAlign: "center" },
-  h: { color: "#fff", fontSize: 20, fontWeight: "600", marginTop: 16, textAlign: "center" },
+  small: { color: "#6B5E55", fontSize: 14, marginTop: 8, textAlign: "center" },
+  input: { backgroundColor: "#FFF4EC", color: INK, width: "100%", padding: 14, borderRadius: 12, marginTop: 8, fontSize: 16, borderWidth: 1, borderColor: "#F7D9C4" },
+  err: { color: "#B42318", marginTop: 12, fontSize: 15, textAlign: "center" },
+  h: { color: INK, fontSize: 20, fontWeight: "600", marginTop: 16, textAlign: "center" },
   big: { color: "#fff", fontSize: 52, fontWeight: "900" },
   link: { color: "#fff", textDecorationLine: "underline", fontSize: 16, marginTop: 16 },
-  card: { backgroundColor: "#132b1d", borderRadius: 16, padding: 16 },
-  cardT: { color: "#fff", fontSize: 18, fontWeight: "700" },
-  pay: { color: "#5ee38f", fontSize: 26, fontWeight: "900", marginTop: 6 },
-  meta: { color: "#9fc3ad", fontSize: 14, marginTop: 4 },
-  reason: { color: "#cfe9d8", fontSize: 13, fontStyle: "italic", marginTop: 6 },
-  camBar: { position: "absolute", left: 0, right: 0, bottom: 0, padding: 16, backgroundColor: "rgba(0,0,0,0.65)" },
-  camT: { color: "#fff", fontSize: 16, fontWeight: "600", textAlign: "center" },
+  card: { backgroundColor: "#FFF4EC", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: "#F7D9C4" },
+  cardT: { color: INK, fontSize: 18, fontWeight: "700" },
+  pay: { color: G, fontSize: 26, fontWeight: "900", marginTop: 6 },
+  meta: { color: "#6B5E55", fontSize: 14, marginTop: 4 },
+  reason: { color: "#8A4B1F", fontSize: 13, fontStyle: "italic", marginTop: 6 },
+  camBar: { position: "absolute", left: 0, right: 0, bottom: 0, padding: 16, backgroundColor: "rgba(255,255,255,0.92)" },
+  camT: { color: INK, fontSize: 16, fontWeight: "600", textAlign: "center" },
 });
