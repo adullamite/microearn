@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "MicroEarn",
+    "slug": "microearn",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "xyz.microearn.app",
+      "permissions": ["CAMERA", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "MicroEarn uses the camera to photograph jobs." }],
+      ["expo-location", { "locationWhenInUsePermission": "MicroEarn checks you are at the job location." }],
+      "expo-audio"
+    ]
+  }
+}
