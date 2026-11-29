@@ -4,6 +4,8 @@
 const SB = "https://gtnrlxzpcjbzwvjqlifv.supabase.co";
 const PUB = "sb_publishable_8GR7pMhxaWzST0zy78nPvg_GjcXVCRH";
 const { FIRECRAWL_API_KEY, GEMINI_API_KEY, AGENT_SECRET } = process.env;
+if (!AGENT_SECRET) { console.error("Set AGENT_SECRET first: export AGENT_SECRET=..."); process.exit(1); }
+if (!GEMINI_API_KEY) console.error("GEMINI_API_KEY is not set in this terminal; the fallback rule will decide.");
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 // Candidate spots (approximate coordinates; replace with exact station pins when known).
@@ -51,7 +53,23 @@ Reply ONLY JSON: {"jobs":[{"spot_name":string,"bounty_usdc":number,"reason":stri
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.3 } }),
   });
   const j = await r.json();
-  return JSON.parse(j.candidates[0].content.parts[0].text).jobs ?? [];
+  const text = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    console.error("Gemini did not answer:", JSON.stringify(j?.error ?? j).slice(0, 300));
+    console.error("Using the fallback rule: pay for the spots with the oldest data.");
+    return fallback(spots, headlines);
+  }
+  return JSON.parse(text.replace(/^```json\s*|```$/g, "")).jobs ?? [];
+}
+
+function fallback(spots, headlines) {
+  const age = (s) => (s.hours_since_last_price ?? 999);
+  const news = headlines[0]?.title ? `; news: "${headlines[0].title.slice(0, 80)}"` : "";
+  return [...spots].sort((a, b) => age(b) - age(a)).slice(0, 2).map((s) => ({
+    spot_name: s.name,
+    bounty_usdc: age(s) > 48 ? 0.75 : 0.5,
+    reason: `${s.hours_since_last_price == null ? "No price on record" : `Last price ${s.hours_since_last_price} h old`} in ${s.city}${news}`,
+  }));
 }
 
 const spots = await freshness();
