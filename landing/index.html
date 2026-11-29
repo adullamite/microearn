@@ -52,7 +52,7 @@ h2{font-size:clamp(30px,3.6vw,42px);letter-spacing:-.03em;line-height:1.15;margi
 .num{font-size:13px;font-weight:700;color:var(--o);margin-bottom:6px}
 .alt{background:var(--bg2);border-top:1px solid #F1E7DF;border-bottom:1px solid #F1E7DF}
 .live{display:grid;grid-template-columns:1.7fr 1fr;gap:20px}
-#map{height:500px;border-radius:var(--r);border:1px solid #F1E7DF}
+#map{height:500px;border-radius:var(--r);border:1px solid #F1E7DF}#map .leaflet-tile-pane{filter:grayscale(.85) brightness(1.06) contrast(.92)}
 .feedbox{background:#fff;border:1px solid #F1E7DF;border-radius:var(--r);display:flex;flex-direction:column;height:500px}
 .feedbox h4{margin:0;padding:16px 18px;border-bottom:1px solid #F1E7DF;font-size:15px;display:flex;align-items:center;gap:8px}
 #feed{overflow:auto;padding:6px 18px;font-size:14px;flex:1}#feed div{padding:11px 0;border-bottom:1px solid #F6EEE7}
@@ -188,7 +188,7 @@ const LINKS = { apk: "#", video: "#" }; // fill in after upload
 document.querySelectorAll(".apk").forEach((a) => (a.href = LINKS.apk)); document.querySelectorAll(".video").forEach((a) => (a.href = LINKS.video));
 const db = createClient("https://gtnrlxzpcjbzwvjqlifv.supabase.co", "sb_publishable_8GR7pMhxaWzST0zy78nPvg_GjcXVCRH");
 const map = L.map("map").setView([9.0, 7.5], 6);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { attribution: "© OpenStreetMap © CARTO" }).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
 const layer = L.layerGroup().addTo(map);
 const feed = document.getElementById("feed");
 const short = (s) => s ? s.slice(0, 4) + "…" + s.slice(-4) : "";
