@@ -6,7 +6,7 @@ const PUB = "sb_publishable_8GR7pMhxaWzST0zy78nPvg_GjcXVCRH";
 const { FIRECRAWL_API_KEY, GEMINI_API_KEY, AGENT_SECRET } = process.env;
 if (!AGENT_SECRET) { console.error("Set AGENT_SECRET first: export AGENT_SECRET=..."); process.exit(1); }
 if (!GEMINI_API_KEY) console.error("GEMINI_API_KEY is not set in this terminal; the fallback rule will decide.");
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 // Candidate spots (approximate coordinates; replace with exact station pins when known).
 const SPOTS = [

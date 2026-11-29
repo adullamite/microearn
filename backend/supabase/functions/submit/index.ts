@@ -54,7 +54,7 @@ async function vision(kind: string, jpeg: Uint8Array) {
     ] }],
     generationConfig: { responseMimeType: "application/json", temperature: 0 },
   };
-  const model = env("GEMINI_MODEL", "gemini-2.5-flash");
+  const model = env("GEMINI_MODEL", "gemini-3.8-flash");
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env("GEMINI_API_KEY")}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
