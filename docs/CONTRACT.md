@@ -1,5 +1,8 @@
 # PROJECT CONTRACT — MicroEarn: the AI that hires humans (Dev3pack, 8-hour build)
 
+> **As built (Nov 29):** this is the original plan. The shipped version has no Anchor program (payout limits are enforced in the `submit` Edge Function), uses Gemini for vision, and does not include refunds-on-chain or Pollar. See the README for what is live.
+
+
 App name everywhere (app, wallet prompt, README, slides, video): **MicroEarn**. Tagline: "An AI posts the job. You do it. You get paid in seconds." Internal names (`bounty_escrow`, `bounty-escrow|…` message) stay as they are.
 
 Paste THIS WHOLE FILE into your Claude chat, then say which phase and section you are building, e.g. "Build Phase 1: section A, exactly to this contract."

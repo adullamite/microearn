@@ -72,7 +72,16 @@ function fallback(spots, headlines) {
   }));
 }
 
-const spots = await freshness();
+async function openJobs() {
+  const r = await fetch(`${SB}/rest/v1/tasks?select=lat,lng&status=eq.open&kind=eq.fuel_price&expires_at=gt.${new Date().toISOString()}`,
+    { headers: { apikey: PUB, Authorization: `Bearer ${PUB}` } });
+  return r.ok ? await r.json() : [];
+}
+
+const busy = await openJobs();
+const spots = (await freshness()).filter((s) => !busy.some((t) => Math.abs(t.lat - s.lat) < 0.01 && Math.abs(t.lng - s.lng) < 0.01));
+if (!spots.length) { console.log("Every spot already has an open job. Nothing to post."); process.exit(0); }
+console.log(`${spots.length} spots without an open job`);
 const headlines = await news();
 console.log(`Read ${headlines.length} headlines via Firecrawl`);
 const jobs = await decide(spots, headlines);

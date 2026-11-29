@@ -203,7 +203,7 @@ function add(html, top = true) { const d = document.createElement("div"); d.inne
 const isDemo = new URLSearchParams(location.search).get("demo") === "1";
 if (isDemo) document.getElementById("demo").style.display = "flex";
 function showDemo(t) {
-  if (!isDemo || t.kind !== "demo_code" || t.status !== "open") return;
+  if (!isDemo || t.kind !== "demo_code" || t.status !== "open" || Date.parse(t.expires_at) < Date.now()) return;
   document.getElementById("dtitle").textContent = t.title;
   document.getElementById("dcode").textContent = t.challenge_code;
   document.getElementById("dpay").textContent = `Pays ${Number(t.bounty_usdc).toFixed(2)} USDC`;
@@ -224,7 +224,7 @@ async function draw() {
   document.getElementById("s2").textContent = (paid || []).reduce((s, x) => s + Number(x.bounty_usdc), 0).toFixed(2);
   document.getElementById("s3").textContent = workers ?? 0;
   document.getElementById("s4").textContent = pts?.[0] ? "₦" + Number(pts[0].price_ngn_per_litre).toLocaleString() : "–";
-  const open = (tasks || []).find((t) => t.kind === "demo_code" && t.status === "open"); if (open) showDemo(open);
+  const open = (tasks || []).find((t) => t.kind === "demo_code" && t.status === "open" && Date.parse(t.expires_at) > Date.now()); if (open) showDemo(open);
 }
 const { data: logs } = await db.from("agent_log").select("*").order("created_at", { ascending: false }).limit(30);
 feed.innerHTML = ""; (logs || []).forEach((l) => add(`${l.data?.sig ? "<i class='ti ti-coin' style='color:#F26B1D'></i>" : "<i class='ti ti-robot' style='color:#8C8078'></i>"} ${l.message}${l.data?.sig ? ` · <a target=_blank href="https://explorer.solana.com/tx/${l.data.sig}?cluster=devnet">tx</a>` : ""}<br><em>${new Date(l.created_at).toLocaleTimeString()}</em>`, false));
